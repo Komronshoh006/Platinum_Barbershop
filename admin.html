@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLATINUM — Админ-панель</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-dim: #b8962e;
+            --bg: #0a0a0a;
+            --bg2: #111;
+            --bg3: #1a1a1a;
+            --text: #e8e8e8;
+            --text-dim: #888;
+            --red: #e74c3c;
+            --green: #2ecc71;
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-box {
+            background: var(--bg2);
+            border: 1px solid #222;
+            border-radius: var(--radius);
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .login-box h1 span {
+            color: var(--gold);
+        }
+
+        .login-box p {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            margin-bottom: 32px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg3);
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+            margin-bottom: 16px;
+        }
+
+        .login-box input:focus {
+            border-color: var(--gold);
+        }
+
+        .login-error {
+            color: var(--red);
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #000;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-gold:hover {
+            background: var(--gold-dim);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #444;
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-red {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: var(--red);
+        }
+
+        .btn-red:hover {
+            background: rgba(231, 76, 60, 0.25);
+        }
+
+        .btn-green {
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: var(--green);
+        }
+
+        .btn-green:hover {
+            background: rgba(46, 204, 113, 0.25);
+        }
+
+        .btn-add {
+            background: var(--bg3);
+            border: 2px dashed #444;
+            color: var(--text-dim);
+            width: 100%;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .btn-add:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .admin {
+            display: none;
+        }
+
+        .admin.active {
+            display: block;
+        }
+
+        .admin-header {
+            background: var(--bg2);
+            border-bottom: 1px solid #222;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .admin-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+
+        .admin-logo span {
+            color: var(--gold);
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .admin-body {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 24px 80px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg2);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .tab.active {
+            background: var(--gold);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .panel-desc {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            margin-bottom: 28px;
+        }
+
+        .edit-card {
+            background: var(--bg2);
+            border: 1px solid #222;
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .edit-card:hover {
+            border-color: #333;
+        }
+
+        .edit-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .edit-card-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            color: var(--gold);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg3);
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--gold);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .gallery-edit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .gallery-edit-item {
+            background: var(--bg2);
+            border: 1px solid #222;
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .gallery-edit-item img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-edit-item .item-actions {
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .gallery-edit-item input {
+            width: calc(100% - 20px);
+            padding: 8px 10px;
+            background: var(--bg3);
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.8rem;
+            font-family: inherit;
+            outline: none;
+            margin: 0 10px 10px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--green);
+            color: #000;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .status-dot.online {
+            background: var(--green);
+        }
+
+        .status-dot.offline {
+            background: var(--red);
+        }
+
+        .status-text {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+        }
+
+        @media (max-width: 600px) {
+            .admin-header {
+                padding: 12px 16px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .admin-body {
+                padding: 20px 16px 60px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-edit-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .tab {
+                padding: 10px 12px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1><span>PLATINUM</span> ADMIN</h1>
+            <p>Войдите для управления сайтом</p>
+            <div class="login-error" id="loginError">Неверный пароль</div>
+            <input type="password" id="loginPass" placeholder="Пароль" autofocus>
+            <button class="btn btn-gold" id="loginBtn">Войти</button>
+        </div>
+    </div>
+
+    <div class="admin" id="adminPanel">
+        <header class="admin-header">
+            <div class="admin-logo"><span>PLATINUM</span> ADMIN</div>
+            <div class="admin-actions">
+                <div class="status-text"><span class="status-dot" id="statusDot"></span><span id="statusText">...</span>
+                </div>
+                <a href="index.html" class="btn btn-outline btn-sm" target="_blank">Сайт</a>
+                <button class="btn btn-outline btn-sm" id="logoutBtn">Выйти</button>
+            </div>
+        </header>
+
+        <div class="admin-body">
+            <div class="tabs">
+                <button class="tab active" data-tab="services">Услуги</button>
+                <button class="tab" data-tab="barbers">Барберы</button>
+                <button class="tab" data-tab="gallery">Галерея</button>
+                <button class="tab" data-tab="shop">Магазин</button>
+                <button class="tab" data-tab="reviews">Отзывы</button>
+                <button class="tab" data-tab="contacts">Контакты</button>
+            </div>
+
+            <div class="panel active" id="panel-services">
+                <h2 class="panel-title">Услуги и цены</h2>
+                <p class="panel-desc">Редактируй услуги. Изменения появятся на сайте сразу после сохранения.</p>
+                <div id="servicesList"></div>
+                <button class="btn btn-add" id="addServiceBtn">+ Добавить услугу</button>
+                <br><br>
+                <button class="btn btn-green" id="saveServicesBtn">Сохранить услуги</button>
+            </div>
+
+
+            <div class="panel" id="panel-barbers">
+                <h2 class="panel-title">Барберы</h2>
+                <p class="panel-desc">Управляй профилями мастеров. Фото — прямые ссылки (Unsplash, ImgBB).</p>
+                <div id="barbersList"></div>
+                <button class="btn btn-add" id="addBarberBtn">+ Добавить барбера</button>
+                <br><br>
+                <button class="btn btn-green" id="saveBarbersBtn">Сохранить барберов</button>
+            </div>
+
+            <div class="panel" id="panel-gallery">
+                <h2 class="panel-title">Галерея</h2>
+                <p class="panel-desc">Вставляй прямые ссылки на фото (Unsplash, ImgBB, и т.д.).</p>
+                <div class="gallery-edit-grid" id="galleryList"></div>
+                <button class="btn btn-add" id="addGalleryBtn">+ Добавить фото</button>
+                <br><br>
+                <button class="btn btn-green" id="saveGalleryBtn">Сохранить галерею</button>
+            </div>
+
+
+            <div class="panel" id="panel-shop">
+                <h2 class="panel-title">Магазин</h2>
+                <p class="panel-desc">Товары магазина. Категория: equip (оборудование) или cosm (косметика).</p>
+                <div id="shopList"></div>
+                <button class="btn btn-add" id="addShopBtn">+ Добавить товар</button>
+                <br><br>
+                <button class="btn btn-green" id="saveShopBtn">Сохранить товары</button>
+            </div>
+
+
+            <div class="panel" id="panel-reviews">
+                <h2 class="panel-title">Отзывы</h2>
+                <p class="panel-desc">Управляй отзывами клиентов.</p>
+                <div id="reviewsList"></div>
+                <button class="btn btn-add" id="addReviewBtn">+ Добавить отзыв</button>
+                <br><br>
+                <button class="btn btn-green" id="saveReviewsBtn">Сохранить отзывы</button>
+            </div>
+
+            <div class="panel" id="panel-contacts">
+                <h2 class="panel-title">Контакты и часы работы</h2>
+                <p class="panel-desc">Обнови контактную информацию.</p>
+                <div class="edit-card">
+                    <div class="form-group">
+                        <label>Адрес</label>
+                        <input type="text" id="cAddress" placeholder="хиёбони Рӯдакӣ 84, Dushanbe">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="text" id="cPhone" placeholder="+992 90 706 0650">
+                        </div>
+                        <div class="form-group">
+                            <label>Часы работы</label>
+                            <input type="text" id="cHours" placeholder="Ежедневно: 09:00 — 21:00">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Telegram</label>
+                            <input type="text" id="cTelegram" placeholder="https://t.me/+992907060650">
+                        </div>
+                        <div class="form-group">
+                            <label>Instagram</label>
+                            <input type="text" id="cInstagram" placeholder="https://www.instagram.com/...">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Google Maps iframe src</label>
+                        <input type="text" id="cMap" placeholder="https://www.google.com/maps/embed?pb=...">
+                    </div>
+                </div>
+                <button class="btn btn-green" id="saveContactsBtn">Сохранить контакты</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        let db;
+        try { firebase.initializeApp(firebaseConfig); db = firebase.database(); } catch (e) { console.error(e); }
+
+        /* === LOGIN === */
+        const loginScreen = document.getElementById('loginScreen');
+        const adminPanel = document.getElementById('adminPanel');
+
+        if (sessionStorage.getItem('plat_admin') === '1') { show(); }
+
+        document.getElementById('loginBtn').addEventListener('click', login);
+        document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.removeItem('plat_admin');
+            location.reload();
+        });
+
+        function login() {
+            const p = document.getElementById('loginPass');
+            if (p.value === ADMIN_PASSWORD) {
+                sessionStorage.setItem('plat_admin', '1');
+                document.getElementById('loginError').classList.remove('show');
+                show();
+            } else {
+                document.getElementById('loginError').classList.add('show');
+                p.value = ''; p.focus();
+            }
+        }
+        function show() { loginScreen.classList.add('hidden'); adminPanel.classList.add('active'); initAdmin(); }
+
+        /* === TABS === */
+        document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+            document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+        }));
+
+        /* === TOAST === */
+        function toast(msg, err) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show' + (err ? ' error' : '');
+            setTimeout(() => t.className = 'toast', 3000);
+        }
+
+        function setStatus(on) {
+            document.getElementById('statusDot').className = 'status-dot ' + (on ? 'online' : 'offline');
+            document.getElementById('statusText').textContent = on ? 'Подключено' : 'Нет связи';
+        }
+
+        /* === HELPERS === */
+        function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+        /* === DEFAULT DATA === */
+        const defServices = [
+            { name: "Мужская стрижка", desc: "Классические и современные стрижки от опытных мастеров", price: "" },
+            { name: "Стрижка + борода", desc: "Комплексный уход: идеальная стрижка и оформление бороды", price: "" },
+            { name: "Моделирование бороды", desc: "Придаём форму и характер вашей бороде", price: "" },
+            { name: "Королевское бритьё", desc: "Традиционное бритьё опасной бритвой с горячим полотенцем", price: "" },
+            { name: "Детская стрижка", desc: "Стильные стрижки для юных джентльменов", price: "" },
+            { name: "Укладка", desc: "Профессиональная укладка для завершённого образа", price: "" }
+        ];
+        const defGallery = [
+            { url: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=900&q=85&auto=format&fit=crop", alt: "Барбер" },
+            { url: "https://images.unsplash.com/photo-1596728325488-58c87691e9af?w=600&q=85&auto=format&fit=crop", alt: "Стрижка" },
+            { url: "https://images.unsplash.com/photo-1585747860019-8030e0288abc?w=600&q=85&auto=format&fit=crop", alt: "Интерьер" },
+            { url: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=600&q=85&auto=format&fit=crop", alt: "Борода" },
+            { url: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=85&auto=format&fit=crop", alt: "Стрижка" }
+        ];
+        const defContacts = {
+            address: "хиёбони Рӯдакӣ 84, Dushanbe, Tajikistan",
+            phone: "+992 90 706 0650",
+            hours: "Ежедневно: 09:00 — 21:00",
+            telegram: "https://t.me/+992907060650",
+            instagram: "https://www.instagram.com/barbershop.platinum.tjk?igsh=MnZsNDkzY2V6dDBr",
+            mapSrc: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3069.8!2d68.7748!3d38.5598!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzjCsDMzJzM1LjMiTiA2OMKwNDYnMjkuMyJF!5e0!3m2!1sru!2s!4v1"
+        };
+
+        /* === SERVICES === */
+        let svc = [];
+
+        function renderSvc(data) {
+            svc = JSON.parse(JSON.stringify(data));
+            const c = document.getElementById('servicesList');
+            c.innerHTML = '';
+            svc.forEach((s, i) => {
+                const d = document.createElement('div');
+                d.className = 'edit-card';
+                d.innerHTML = `
+            <div class="edit-card-header">
+                <span class="edit-card-num">${String(i + 1).padStart(2, '0')}</span>
+                <button class="btn btn-red btn-sm" data-del-svc="${i}">Удалить</button>
+            </div>
+            <div class="form-group"><label>Название</label><input type="text" value="${esc(s.name)}" data-svc="${i}" data-field="name"></div>
+            <div class="form-group"><label>Описание</label><input type="text" value="${esc(s.desc)}" data-svc="${i}" data-field="desc"></div>
+            <div class="form-group"><label>Цена (например: 50 сомони)</label><input type="text" value="${esc(s.price || '')}" data-svc="${i}" data-field="price" placeholder="Не указана"></div>
+        `;
+                c.appendChild(d);
+            });
+            c.querySelectorAll('[data-svc]').forEach(inp => inp.addEventListener('input', () => {
+                svc[+inp.dataset.svc][inp.dataset.field] = inp.value;
+            }));
+            c.querySelectorAll('[data-del-svc]').forEach(btn => btn.addEventListener('click', () => {
+                svc.splice(+btn.dataset.delSvc, 1); renderSvc(svc);
+            }));
+        }
+
+        document.getElementById('addServiceBtn').addEventListener('click', () => {
+            svc.push({ name: "", desc: "", price: "" }); renderSvc(svc);
+            const cards = document.querySelectorAll('#servicesList .edit-card');
+            if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('saveServicesBtn').addEventListener('click', () => {
+            db.ref('services').set(svc).then(() => toast('Услуги сохранены!')).catch(e => toast('Ошибка: ' + e.message, 1));
+        });
+
+        /* === GALLERY === */
+        let gal = [];
+
+        function renderGal(data) {
+            gal = JSON.parse(JSON.stringify(data));
+            const c = document.getElementById('galleryList');
+            c.innerHTML = '';
+            gal.forEach((g, i) => {
+                const d = document.createElement('div');
+                d.className = 'gallery-edit-item';
+                d.innerHTML = `
+            <img src="${esc(g.url)}" alt="${esc(g.alt)}" onerror="this.style.background='#222';this.style.height='160px'">
+            <input type="text" value="${esc(g.url)}" placeholder="URL картинки" data-gal="${i}">
+            <div class="item-actions"><button class="btn btn-red btn-sm" data-del-gal="${i}" style="width:100%">Удалить</button></div>
+        `;
+                c.appendChild(d);
+            });
+            c.querySelectorAll('[data-gal]').forEach(inp => inp.addEventListener('input', () => {
+                gal[+inp.dataset.gal].url = inp.value;
+                inp.previousElementSibling.src = inp.value;
+            }));
+            c.querySelectorAll('[data-del-gal]').forEach(btn => btn.addEventListener('click', () => {
+                gal.splice(+btn.dataset.delGal, 1); renderGal(gal);
+            }));
+        }
+
+        document.getElementById('addGalleryBtn').addEventListener('click', () => {
+            gal.push({ url: "", alt: "Фото" }); renderGal(gal);
+        });
+
+        document.getElementById('saveGalleryBtn').addEventListener('click', () => {
+            db.ref('gallery').set(gal).then(() => toast('Галерея сохранена!')).catch(e => toast('Ошибка: ' + e.message, 1));
+        });
+
+        /* === CONTACTS === */
+        function loadContacts(c) {
+            document.getElementById('cAddress').value = c.address || '';
+            document.getElementById('cPhone').value = c.phone || '';
+            document.getElementById('cHours').value = c.hours || '';
+            document.getElementById('cTelegram').value = c.telegram || '';
+            document.getElementById('cInstagram').value = c.instagram || '';
+            document.getElementById('cMap').value = c.mapSrc || '';
+        }
+
+        document.getElementById('saveContactsBtn').addEventListener('click', () => {
+            const c = {
+                address: document.getElementById('cAddress').value,
+                phone: document.getElementById('cPhone').value,
+                hours: document.getElementById('cHours').value,
+                telegram: document.getElementById('cTelegram').value,
+                instagram: document.getElementById('cInstagram').value,
+                mapSrc: document.getElementById('cMap').value
+            };
+            db.ref('contacts').set(c).then(() => toast('Контакты сохранены!')).catch(e => toast('Ошибка: ' + e.message, 1));
+        });
+
+
+        /* === DEFAULT BARBERS === */
+        const defBarbers = [
+            { name: "Барбер 1", role: "Старший барбер", desc: "Фейды, классика, креативные стрижки. 5+ лет опыта.", photo: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=500&q=85&auto=format&fit=crop&crop=top", phone: "+992907060650" },
+            { name: "Барбер 2", role: "Барбер-стилист", desc: "Моделирование бороды, королевское бритьё. 4+ лет опыта.", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=85&auto=format&fit=crop&crop=top", phone: "+992907060650" }
+        ];
+
+        const defShop = [
+            { name: "Машинка для стрижки", desc: "Роторная, титановые лезвия, 6 насадок", cat: "equip", photo: "https://images.unsplash.com/photo-1621607512214-68297480165e?w=400&q=80&auto=format&fit=crop", tag: "Хит" },
+            { name: "Триммер для контуров", desc: "Беспроводной, Т-образное лезвие", cat: "equip", photo: "https://images.unsplash.com/photo-1585747860019-8030e0288abc?w=400&q=80&auto=format&fit=crop", tag: "" },
+            { name: "Опасная бритва", desc: "Японская сталь, деревянная ручка", cat: "equip", photo: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=400&q=80&auto=format&fit=crop", tag: "" },
+            { name: "Ножницы профессиональные", desc: "Кобальтовая сталь 6\"", cat: "equip", photo: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&q=80&auto=format&fit=crop", tag: "" },
+            { name: "Матовый воск", desc: "Сильная фиксация, матовый финиш", cat: "cosm", photo: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&q=80&auto=format&fit=crop", tag: "Топ" },
+            { name: "Помада для волос", desc: "Глянцевый блеск, средняя фиксация", cat: "cosm", photo: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&q=80&auto=format&fit=crop", tag: "" },
+            { name: "Масло для бороды", desc: "Аргановое масло, витамин E", cat: "cosm", photo: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&q=80&auto=format&fit=crop", tag: "Новинка" },
+            { name: "Мужской одеколон", desc: "Кедр, сандал, бергамот", cat: "cosm", photo: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=400&q=80&auto=format&fit=crop", tag: "" }
+        ];
+
+        const defReviews = [
+            { name: "Ardasher Arifov", text: "Отличный барбершоп! Всегда ухожу довольным. Мастера знают своё дело, атмосфера на высоте.", stars: 5 },
+            { name: "Dustmurod Salihov", text: "Лучший барбершоп в городе, рекомендую всем. Фейды идеальные каждый раз.", stars: 5 },
+            { name: "Jamshed Nazarov", text: "Хожу уже полгода, ни разу не разочаровался. Борода всегда идеальная.", stars: 5 },
+            { name: "Bahrom Karimov", text: "Привёл сына — ребёнок в восторге! Стрижка получилась стильная.", stars: 5 },
+            { name: "Firuz Saidov", text: "Камуфляж седины на высшем уровне. Выгляжу моложе на 10 лет!", stars: 5 },
+            { name: "Nekruz Ahmadov", text: "Атмосфера — огонь. Кофе, музыка, и через 30 минут ты новый человек.", stars: 5 }
+        ];
+
+        /* === BARBERS CRUD === */
+        let barbers = [];
+        function renderBarbers(data) {
+            barbers = JSON.parse(JSON.stringify(data));
+            const c = document.getElementById('barbersList'); c.innerHTML = '';
+            barbers.forEach((b, i) => {
+                const d = document.createElement('div'); d.className = 'edit-card';
+                d.innerHTML = `
+            <div class="edit-card-header"><span class="edit-card-num">${String(i + 1).padStart(2, '0')}</span><button class="btn btn-red btn-sm" data-del-barb="${i}">Удалить</button></div>
+            <div class="form-row">
+                <div class="form-group"><label>Имя</label><input type="text" value="${esc(b.name)}" data-barb="${i}" data-field="name"></div>
+                <div class="form-group"><label>Роль</label><input type="text" value="${esc(b.role)}" data-barb="${i}" data-field="role"></div>
+            </div>
+            <div class="form-group"><label>Описание</label><input type="text" value="${esc(b.desc)}" data-barb="${i}" data-field="desc"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Фото URL</label><input type="text" value="${esc(b.photo)}" data-barb="${i}" data-field="photo"></div>
+                <div class="form-group"><label>Телефон</label><input type="text" value="${esc(b.phone)}" data-barb="${i}" data-field="phone"></div>
+            </div>`;
+                c.appendChild(d);
+            });
+            c.querySelectorAll('[data-barb]').forEach(inp => inp.addEventListener('input', () => { barbers[+inp.dataset.barb][inp.dataset.field] = inp.value; }));
+            c.querySelectorAll('[data-del-barb]').forEach(btn => btn.addEventListener('click', () => { barbers.splice(+btn.dataset.delBarb, 1); renderBarbers(barbers); }));
+        }
+        document.getElementById('addBarberBtn').addEventListener('click', () => { barbers.push({ name: "", role: "", desc: "", photo: "", phone: "" }); renderBarbers(barbers); });
+        document.getElementById('saveBarbersBtn').addEventListener('click', () => {
+            db.ref('barbers').set(barbers).then(() => toast('Барберы сохранены!')).catch(e => toast('Ошибка: ' + e.message, 1));
+        });
+
+        /* === SHOP CRUD === */
+        let shop = [];
+        function renderShop(data) {
+            shop = JSON.parse(JSON.stringify(data));
+            const c = document.getElementById('shopList'); c.innerHTML = '';
+            shop.forEach((s, i) => {
+                const d = document.createElement('div'); d.className = 'edit-card';
+                d.innerHTML = `
+            <div class="edit-card-header"><span class="edit-card-num">${String(i + 1).padStart(2, '0')}</span><button class="btn btn-red btn-sm" data-del-shop="${i}">Удалить</button></div>
+            <div class="form-row">
+                <div class="form-group"><label>Название</label><input type="text" value="${esc(s.name)}" data-shop="${i}" data-field="name"></div>
+                <div class="form-group"><label>Категория (equip / cosm)</label><input type="text" value="${esc(s.cat)}" data-shop="${i}" data-field="cat"></div>
+            </div>
+            <div class="form-group"><label>Описание</label><input type="text" value="${esc(s.desc)}" data-shop="${i}" data-field="desc"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Фото URL</label><input type="text" value="${esc(s.photo)}" data-shop="${i}" data-field="photo"></div>
+                <div class="form-group"><label>Бейдж (Хит, Новинка, Топ или пусто)</label><input type="text" value="${esc(s.tag || '')}" data-shop="${i}" data-field="tag"></div>
+            </div>`;
+                c.appendChild(d);
+            });
+            c.querySelectorAll('[data-shop]').forEach(inp => inp.addEventListener('input', () => { shop[+inp.dataset.shop][inp.dataset.field] = inp.value; }));
+            c.querySelectorAll('[data-del-shop]').forEach(btn => btn.addEventListener('click', () => { shop.splice(+btn.dataset.delShop, 1); renderShop(shop); }));
+        }
+        document.getElementById('addShopBtn').addEventListener('click', () => { shop.push({ name: "", desc: "", cat: "cosm", photo: "", tag: "" }); renderShop(shop); });
+        document.getElementById('saveShopBtn').addEventListener('click', () => {
+            db.ref('shop').set(shop).then(() => toast('Магазин сохранён!')).catch(e => toast('Ошибка: ' + e.message, 1));
+        });
+
+        /* === REVIEWS CRUD === */
+        let revs = [];
+        function renderRevs(data) {
+            revs = JSON.parse(JSON.stringify(data));
+            const c = document.getElementById('reviewsList'); c.innerHTML = '';
+            revs.forEach((r, i) => {
+                const d = document.createElement('div'); d.className = 'edit-card';
+                d.innerHTML = `
+            <div class="edit-card-header"><span class="edit-card-num">${String(i + 1).padStart(2, '0')}</span><button class="btn btn-red btn-sm" data-del-rev="${i}">Удалить</button></div>
+            <div class="form-row">
+                <div class="form-group"><label>Имя клиента</label><input type="text" value="${esc(r.name)}" data-rev="${i}" data-field="name"></div>
+                <div class="form-group"><label>Звёзды (1-5)</label><input type="number" min="1" max="5" value="${r.stars || 5}" data-rev="${i}" data-field="stars"></div>
+            </div>
+            <div class="form-group"><label>Текст отзыва</label><textarea rows="2" data-rev="${i}" data-field="text">${esc(r.text)}</textarea></div>`;
+                c.appendChild(d);
+            });
+            c.querySelectorAll('[data-rev]').forEach(inp => inp.addEventListener('input', () => {
+                const v = inp.dataset.field === 'stars' ? +inp.value : inp.value;
+                revs[+inp.dataset.rev][inp.dataset.field] = v;
+            }));
+            c.querySelectorAll('[data-del-rev]').forEach(btn => btn.addEventListener('click', () => { revs.splice(+btn.dataset.delRev, 1); renderRevs(revs); }));
+        }
+        document.getElementById('addReviewBtn').addEventListener('click', () => { revs.push({ name: "", text: "", stars: 5 }); renderRevs(revs); });
+        document.getElementById('saveReviewsBtn').addEventListener('click', () => {
+            db.ref('reviews').set(revs).then(() => toast('Отзывы сохранены!')).catch(e => toast('Ошибка: ' + e.message, 1));
+        });
+
+        /* === INIT === */
+        function initAdmin() {
+            if (!db) {
+                setStatus(false);
+                toast('Firebase не настроен! Заполни firebase-config.js', 1);
+                renderSvc(defServices); renderGal(defGallery); loadContacts(defContacts);
+                renderBarbers(defBarbers); renderShop(defShop); renderRevs(defReviews);
+                return;
+            }
+            db.ref('.info/connected').on('value', s => setStatus(s.val() === true));
+
+            db.ref('services').once('value').then(s => {
+                const d = s.val(); renderSvc(d && d.length ? d : defServices);
+                if (!d) db.ref('services').set(defServices);
+            }).catch(() => renderSvc(defServices));
+
+            db.ref('barbers').once('value').then(s => {
+                const d = s.val(); renderBarbers(d && d.length ? d : defBarbers);
+                if (!d) db.ref('barbers').set(defBarbers);
+            }).catch(() => renderBarbers(defBarbers));
+
+            db.ref('gallery').once('value').then(s => {
+                const d = s.val(); renderGal(d && d.length ? d : defGallery);
+                if (!d) db.ref('gallery').set(defGallery);
+            }).catch(() => renderGal(defGallery));
+
+            db.ref('shop').once('value').then(s => {
+                const d = s.val(); renderShop(d && d.length ? d : defShop);
+                if (!d) db.ref('shop').set(defShop);
+            }).catch(() => renderShop(defShop));
+
+            db.ref('reviews').once('value').then(s => {
+                const d = s.val(); renderRevs(d && d.length ? d : defReviews);
+                if (!d) db.ref('reviews').set(defReviews);
+            }).catch(() => renderRevs(defReviews));
+
+            db.ref('contacts').once('value').then(s => {
+                const d = s.val(); loadContacts(d || defContacts);
+                if (!d) db.ref('contacts').set(defContacts);
+            }).catch(() => loadContacts(defContacts));
+        }
+    </script>
+</body>
+
+</html>
